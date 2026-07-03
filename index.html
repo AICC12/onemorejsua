@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 메뉴는? 🎉</title>
+  <meta name="description" content="뭘 먹을지 고민될 때, 룰렛을 돌려 메뉴를 추천받으세요!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 움직이는 파티 배경 -->
+  <div class="bg-party"></div>
+
+  <!-- 메뉴 결정 시 화면을 꽉 채우는 음식 이미지 팝업 -->
+  <div class="food-pop" id="foodPop" aria-hidden="true">
+    <img id="foodImg" alt="" />
+    <span id="foodEmoji" class="food-pop__emoji"></span>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <header class="headline">
+      <p class="kicker">🍴 오늘 뭐 먹지?</p>
+      <h1 class="title">오늘의 메뉴는?</h1>
+    </header>
+
+    <section class="wheel-wrap" aria-label="메뉴 룰렛">
+      <div class="pointer" aria-hidden="true"></div>
+      <canvas id="wheel" width="520" height="520" role="img" aria-label="메뉴 룰렛"></canvas>
+      <button id="spin" class="spin-btn" type="button" aria-label="룰렛 돌리기">
+        <span class="spin-btn__label">돌리기</span>
+      </button>
+    </section>
+
+    <div id="result" class="result" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+:root {
+  --ink: #1a1030;
+  --white: #fffdf7;
+  --pink: #ff3d9a;
+  --violet: #7b2ff7;
+  --cyan: #18d0e0;
+  --lime: #c6ff3d;
+  --gold: #ffd23d;
+  --shadow: 0 18px 50px rgba(28, 10, 60, 0.35);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: "Jua", system-ui, sans-serif;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* ── 움직이는 파티 배경 ─────────────────────── */
+.bg-party {
+  position: fixed;
+  inset: -20%;
+  z-index: -3;
+  background:
+    radial-gradient(circle at 20% 20%, var(--pink), transparent 45%),
+    radial-gradient(circle at 80% 25%, var(--cyan), transparent 45%),
+    radial-gradient(circle at 25% 85%, var(--gold), transparent 45%),
+    radial-gradient(circle at 78% 80%, var(--violet), transparent 50%),
+    linear-gradient(120deg, #2b0b54, #46108f, #1a0540);
+  background-size: 180% 180%;
+  filter: saturate(1.15);
+  animation: drift 14s ease-in-out infinite;
+}
+
+@keyframes drift {
+  0%   { background-position: 0% 0%, 100% 0%, 0% 100%, 100% 100%, 0% 50%; }
+  50%  { background-position: 100% 50%, 0% 60%, 60% 0%, 20% 80%, 100% 50%; }
+  100% { background-position: 0% 0%, 100% 0%, 0% 100%, 100% 100%, 0% 50%; }
+}
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ── 음식 이미지 팝업 (룰렛 뒤, 화면 꽉 채움) ── */
+.food-pop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.7);
+  pointer-events: none;
+}
+
+.food-pop.show {
+  animation: foodPop 0.6s cubic-bezier(0.2, 1.1, 0.3, 1) forwards;
+}
+
+.food-pop img,
+.food-pop__emoji {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.food-pop img {
+  object-fit: cover;
+  object-position: center;
+  display: none; /* 로드 성공 시 JS가 보여줌 */
+}
+
+/* 사진 로드 전/실패 시 대체되는 큰 이모지 */
+.food-pop__emoji {
+  display: grid;
+  place-items: center;
+  font-size: clamp(9rem, 42vh, 26rem);
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.18), transparent 60%);
+}
+
+/* 사진 위에 아주 옅은 오버레이 → 음식은 크게 살리되 룰렛·글자 가독성만 확보 */
+.food-pop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, transparent 30%, rgba(20, 6, 45, 0.5) 100%);
+}
+
+@keyframes foodPop {
+  0%   { opacity: 0; transform: scale(0.7); }
+  60%  { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ── 무대 레이아웃 ─────────────────────────── */
+.stage {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.5vh, 28px);
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.headline { color: var(--white); }
+
+.kicker {
+  margin: 0 0 4px;
+  font-size: clamp(0.95rem, 2.6vw, 1.25rem);
+  letter-spacing: 0.04em;
+  opacity: 0.92;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.title {
+  margin: 0;
+  font-family: "Jua", sans-serif;
+  font-size: clamp(2.3rem, 8.5vw, 4.2rem);
+  line-height: 1.15;
+  letter-spacing: 0.005em;
+  background: linear-gradient(100deg, #fff, var(--gold), #fff, var(--cyan));
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 5s linear infinite;
+}
+
+@keyframes shine {
+  to { background-position: 250% 0; }
+}
+
+/* ── 룰렛 ─────────────────────────────────── */
+.wheel-wrap {
+  position: relative;
+  width: min(86vw, 520px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+#wheel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: var(--shadow), 0 0 0 10px rgba(255, 255, 255, 0.9),
+    0 0 0 18px rgba(255, 255, 255, 0.18);
+  transform: rotate(0deg);
+}
+
+/* 상단 포인터 */
+.pointer {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  z-index: 3;
+  border-left: 18px solid transparent;
+  border-right: 18px solid transparent;
+  border-top: 34px solid var(--white);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+/* 가운데 돌리기 버튼 */
+.spin-btn {
+  position: absolute;
+  width: clamp(96px, 26%, 130px);
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-family: "Jua", sans-serif;
+  font-size: clamp(1.1rem, 4vw, 1.5rem);
+  color: var(--white);
+  background: radial-gradient(circle at 35% 30%, #ff8ac4, var(--pink) 55%, var(--violet));
+  box-shadow: 0 10px 24px rgba(123, 47, 247, 0.5),
+    inset 0 0 0 6px rgba(255, 255, 255, 0.9);
+  transition: transform 0.12s ease, box-shadow 0.2s ease;
+  z-index: 4;
+}
+
+.spin-btn:hover { transform: scale(1.06); }
+.spin-btn:active { transform: scale(0.95); }
+
+.spin-btn:disabled {
+  cursor: progress;
+  filter: saturate(0.7) brightness(0.95);
+}
+
+.spin-btn__label { display: inline-block; }
+
+/* ── 결과 ─────────────────────────────────── */
+.result {
+  min-height: 2.6em;
+  color: var(--white);
+  font-family: "Gowun Dodum", "Jua", sans-serif;
+  font-size: clamp(1.2rem, 5vw, 1.9rem);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.result.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.result strong {
+  display: inline-block;
+  font-family: "Jua", sans-serif;
+  font-size: 1.3em;
+  color: var(--gold);
+  animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes pop {
+  0% { transform: scale(0.4) rotate(-8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-party, .title { animation: none; }
+  .food-pop.show { animation: none; opacity: 1; transform: none; }
+}
